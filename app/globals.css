@@ -2,6 +2,21 @@
 @import '../public/fonts/playfair.css';
 @import 'tailwindcss';
 
+/* Páginas curtas mantêm o rodapé no fim da janela, sem posicionamento fixo. */
+.page-frame > div:has(> footer) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+.page-frame > div:has(> footer) > main { flex: 1; width: 100%; min-width: 0; }
+
+dialog[open] { animation: dialog-enter 180ms ease-out; }
+@keyframes dialog-enter { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  dialog[open] { animation: none; }
+  .scroll-opening { clip-path: none !important; transform: none !important; }
+}
+
 /* ─── Tokens de design (Tailwind v4: configuração no CSS) ─────────────── */
 @theme {
   --font-serif: 'Playfair Display', Georgia, serif;

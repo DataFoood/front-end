@@ -8,7 +8,7 @@ import { m, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { ArrowDown, ArrowRight, ArrowUpRight, Bookmark, Check, Coffee, Heart, MapPin, MessageCircle, Search, Sparkles, Utensils, Wine } from 'lucide-react'
 import { CardGrid, RestaurantCard } from '@/components/RestaurantCard'
 import { SiteFooter, SiteHeader } from '@/components/SiteHeader'
-import { Reveal } from '@/components/Motion'
+import { Reveal, ScrollOpening } from '@/components/Motion'
 import { api } from '@/lib/api'
 import type { Paginated, RestaurantCard as Card } from '@/lib/types'
 import { useAuth } from './context/AuthContext'
@@ -121,14 +121,14 @@ export default function HomePage() {
         <section id="momentos" className="bg-sage/60 py-16 sm:py-24">
           <div className="section-wrap">
             <Reveal className="mb-9 flex flex-wrap items-end justify-between gap-5"><div><p className="eyebrow mb-3 text-olive">Qual é o clima de hoje?</p><h2 className="section-heading">Tem lugar para todo momento.</h2></div><p className="max-w-xs text-sm leading-6 text-ink-600">Escolha uma inspiração.<br />A gente ajuda a encontrar o lugar.</p></Reveal>
-            <div className="grid gap-5 sm:grid-cols-3">{MOMENTS.map(({ title, subtitle, query, image, icon: Icon }, index) => <Reveal key={title} delay={index * 0.08}>
+            <div className="grid gap-5 sm:grid-cols-3">{MOMENTS.map(({ title, subtitle, query, image, icon: Icon }) => <ScrollOpening key={title}>
               <Link href={`/chat?q=${encodeURIComponent(query)}`} className="group relative block aspect-[1.05] overflow-hidden rounded-2xl bg-olive sm:aspect-[0.85]">
                 <Image src={image} alt="" fill sizes="(max-width: 639px) 90vw, 350px" className="photo-reveal object-cover" />
                 <div className="photo-shade absolute inset-0" />
                 <span className="absolute left-5 top-5 flex h-10 w-10 items-center justify-center rounded-full border border-white/30 bg-white/15 text-white backdrop-blur-md"><Icon size={18} strokeWidth={1.5} aria-hidden /></span>
                 <div className="absolute inset-x-6 bottom-6 text-white"><p className="mb-2 text-xs text-white/80">{subtitle}</p><div className="flex items-center justify-between gap-3"><h3 className="font-serif text-[clamp(25px,2.7vw,34px)] leading-tight">{title}</h3><ArrowUpRight size={22} className="shrink-0 transition group-hover:-translate-y-1 group-hover:translate-x-1" aria-hidden /></div></div>
               </Link>
-            </Reveal>)}</div>
+            </ScrollOpening>)}</div>
           </div>
         </section>
         <section id="como-funciona" className="section-wrap py-20 sm:py-28">

@@ -101,6 +101,9 @@ export interface Review {
 export interface RestaurantImage {
   id: number
   url: string
+  source_url?: string
+  attribution?: string
+  license?: string
   created_at: string
 }
 
@@ -129,6 +132,7 @@ export const SALES_CHANNELS = [
 export type SalesChannel = (typeof SALES_CHANNELS)[number]
 
 export interface Restaurant extends Omit<RestaurantCard, 'has_delivery' | 'has_reservation'>, Record<SalesChannel, boolean> {
+  source_details?: { opening_hours?: string; cuisine?: string; service_notes?: string }
   owner: number | null
   cnpj: string | null
   phone: string
@@ -299,7 +303,7 @@ export type ChatMessage =
       role: 'assistant'
       content: {
         kind: 'results'; results: SearchResult[]; notice?: string; answer?: string
-        recommendation_ids?: number[]; count?: number; limited?: boolean
+        recommendation_ids?: number[]; count?: number; total_count?: number; limited?: boolean
         filters?: { city?: string | null; text?: string | null; cuisine?: number | null; ambient?: number | null; price_range?: number | null; delivery?: boolean | null }
         plan?: 'free' | 'premium'; personalized?: boolean
         personalization_note?: string; suggestions?: string[]

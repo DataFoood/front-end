@@ -49,6 +49,7 @@ function GalleryDialog({ images, name, initial, onDismiss }: { images: Restauran
         <AnimatePresence mode="wait" initial={false}><m.img key={images[index].id} src={images[index].url} alt={`Foto ${index + 1} de ${name}`} className="h-full w-full object-contain" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} /></AnimatePresence>
         {images.length > 1 && <><button type="button" onClick={() => move(-1)} aria-label="Foto anterior" className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-paper/95 text-ink"><ArrowLeft size={19} aria-hidden /></button><button type="button" onClick={() => move(1)} aria-label="Próxima foto" className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-paper/95 text-ink"><ArrowRight size={19} aria-hidden /></button></>}
       </div>
+      {images[index].source_url && <p className="mt-3 text-xs leading-relaxed text-muted"><a href={images[index].source_url} target="_blank" rel="noopener noreferrer" className="underline">{images[index].attribution || 'Fonte da imagem'}</a>{images[index].license && ` · ${images[index].license}`}</p>}
     </dialog>
   )
 }

@@ -1,7 +1,7 @@
 'use client'
 
-import { LazyMotion, MotionConfig, domMax, m } from 'motion/react'
-import type { ReactNode } from 'react'
+import { LazyMotion, MotionConfig, domMax, m, useScroll, useTransform, useReducedMotion } from 'motion/react'
+import { useRef, type ReactNode } from 'react'
 
 export function MotionProvider({ children }: { children: ReactNode }) {
   return (
@@ -11,6 +11,16 @@ export function MotionProvider({ children }: { children: ReactNode }) {
       </MotionConfig>
     </LazyMotion>
   )
+}
+
+/** A janela da foto abre com a rolagem e se fecha ao voltar, sem prender o scroll. */
+export function ScrollOpening({ children, className = '' }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const reduced = useReducedMotion()
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start 95%', 'start 35%'] })
+  const clipPath = useTransform(scrollYProgress, [0, 1], ['inset(12% 8% 8% 8% round 80px)', 'inset(0% 0% 0% 0% round 16px)'])
+  const y = useTransform(scrollYProgress, [0, 1], [55, 0])
+  return <div ref={ref} className={className}><m.div className="scroll-opening" style={reduced ? { clipPath: 'none', y: 0 } : { clipPath, y }}>{children}</m.div></div>
 }
 
 export function Reveal({ children, className = '', delay = 0 }: { children: ReactNode; className?: string; delay?: number }) {

@@ -10,7 +10,7 @@ export function CatalogProvenance({ restaurant, links = false }: { restaurant: R
       {sources.map(source => (
         <p key={`${source.provider}:${source.url}`}>
           {links ? <a href={source.url} target="_blank" rel="noopener noreferrer" className="underline">{source.attribution}</a> : source.attribution}
-          {links && <> · {source.license} · consultado em {formatDate(source.fetched_at)}</>}
+          {links && <> {source.license && `· ${source.license}`} · consultado em {formatDate(source.fetched_at)}</>}
         </p>
       ))}
       {links && <p>Cadastro de fonte externa. Confirme horários, cardápio e preços com o restaurante.</p>}

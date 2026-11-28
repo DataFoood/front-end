@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
+import { m, useReducedMotion } from 'motion/react'
 import { useFavoriteActions } from '@/app/context/FavoritesContext'
 import { api } from '@/lib/api'
 import { recordEvent } from '@/lib/analytics'
@@ -16,6 +17,8 @@ export function ChoiceDeck({ restaurants, immersive = false }: { restaurants: Re
   const [chosen, setChosen] = useState<RestaurantCard | null>(null)
   const [busy, setBusy] = useState(false)
   const [saveError, setSaveError] = useState(false)
+  const [departure, setDeparture] = useState<1 | -1 | null>(null)
+  const reduced = useReducedMotion()
   const deciding = useRef(false)
   const confirmationRef = useRef<HTMLDivElement>(null)
   const { save } = useFavoriteActions()
@@ -25,19 +28,33 @@ export function ChoiceDeck({ restaurants, immersive = false }: { restaurants: Re
   }, [chosen])
 
   const decide = async (choose: boolean) => {
-    if (!current || deciding.current) return
+    if (!current || deciding.current) return false
     deciding.current = true
     setBusy(true)
     setSaveError(false)
+    let departing = false
     try {
-      if (choose && !(await save(current.id))) { setSaveError(true); return }
-      setIndex(index + 1)
-      if (choose) setChosen(current)
-    } finally { deciding.current = false; setBusy(false) }
+      if (choose && !(await save(current.id))) { setSaveError(true); return false }
+      departing = true
+      setDeparture(choose ? 1 : -1)
+      return true
+    } finally {
+      // A próxima opção só entra depois de a atual terminar de sair.
+      if (!departing) { deciding.current = false; setBusy(false) }
+    }
+  }
+
+  const finishDeparture = () => {
+    if (departure === null || !deciding.current) return
+    deciding.current = false
+    if (departure === 1) setChosen(current)
+    setIndex(value => value + 1)
+    setDeparture(null)
+    setBusy(false)
   }
 
   return (
-    <section aria-label="Modo escolha" className={`mx-auto w-full ${immersive ? 'flex h-full min-h-0 max-w-5xl flex-col' : 'max-w-lg'}`}>
+    <section aria-label="Modo escolha" className={`mx-auto w-full ${immersive ? 'flex h-full min-h-0 flex-col' : 'max-w-lg'}`}>
       <div className="mb-3 flex items-center justify-between gap-2 text-xs text-muted">
         <span>← Recusar · Escolher e salvar →</span>
         <span aria-live="polite">{Math.min(chosen ? index : index + 1, restaurants.length)} de {restaurants.length}</span>
@@ -54,7 +71,16 @@ export function ChoiceDeck({ restaurants, immersive = false }: { restaurants: Re
           </div>
         </div>
       ) : current ? (
-        <ChoiceCard key={current.id} restaurant={current} busy={busy} onDecision={decide} focusOnMount={index > 0} immersive={immersive} />
+        <m.div key={current.id} className={immersive ? 'flex min-h-0 flex-1 flex-col' : ''}
+          initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 18 }}
+          animate={departure === null ? { opacity: 1, scale: 1, x: 0, y: 0, rotate: 0 } :
+            { opacity: 0, x: reduced ? 0 : departure * Math.max(700, typeof window === 'undefined' ? 700 : window.innerWidth), rotate: reduced ? 0 : departure * 18, scale: 0.96 }}
+          transition={{ duration: reduced ? 0.1 : departure === null ? 0.3 : 0.38, ease: departure === null ? [0.22, 1, 0.36, 1] : [0.4, 0, 1, 1] }}
+          onAnimationComplete={definition => {
+            if (typeof definition === 'object' && 'opacity' in definition && definition.opacity === 0) finishDeparture()
+          }}>
+          <ChoiceCard restaurant={current} busy={busy || departure !== null} onDecision={decide} focusOnMount={index > 0} immersive={immersive} />
+        </m.div>
       ) : (
         <div className="card space-y-4 p-6 text-center">
           <h3 className="font-serif text-2xl">Você viu todos os restaurantes desta lista</h3>
@@ -69,13 +95,14 @@ export function ChoiceDeck({ restaurants, immersive = false }: { restaurants: Re
 }
 
 function ChoiceCard({ restaurant, busy, onDecision, focusOnMount, immersive }: {
-  restaurant: RestaurantCard; busy: boolean; onDecision: (choose: boolean) => Promise<void>; focusOnMount: boolean; immersive: boolean
+  restaurant: RestaurantCard; busy: boolean; onDecision: (choose: boolean) => Promise<boolean>; focusOnMount: boolean; immersive: boolean
 }) {
   const [loaded, setLoaded] = useState<Restaurant | null>(null)
   const [photoError, setPhotoError] = useState(false)
   const [photoIndex, setPhotoIndex] = useState(0)
   const [broken, setBroken] = useState<string[]>([])
   const [offset, setOffset] = useState(0)
+  const leaving = useRef(false)
   const start = useRef<{ id: number; x: number; y: number; horizontal: boolean } | null>(null)
   const cardRef = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -127,9 +154,13 @@ function ChoiceCard({ restaurant, busy, onDecision, focusOnMount, immersive }: {
     if (!origin || origin.id !== event.pointerId) return
     const dx = event.clientX-origin.x
     const threshold = Math.min(100, Math.max(56, event.currentTarget.clientWidth * .22))
-    clearPointer()
+    const accepted = origin.horizontal && Math.abs(dx) >= threshold && !busy
+    leaving.current = accepted
+    start.current = null
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
-    if (origin.horizontal && Math.abs(dx) >= threshold && !busy) void onDecision(dx > 0)
+    if (accepted) {
+      void onDecision(dx > 0).then(departed => { if (!departed) { leaving.current = false; setOffset(0) } })
+    } else setOffset(0)
   }
 
   return (
@@ -141,7 +172,7 @@ function ChoiceCard({ restaurant, busy, onDecision, focusOnMount, immersive }: {
         onLostPointerCapture={event => {
           // Touch começa com captura implícita na imagem. Transferi-la ao
           // card emite lostpointercapture na imagem, que borbulha até aqui.
-          if (event.target === event.currentTarget && !event.currentTarget.hasPointerCapture(event.pointerId)) clearPointer()
+          if (!leaving.current && event.target === event.currentTarget && !event.currentTarget.hasPointerCapture(event.pointerId)) clearPointer()
         }}
         onKeyDown={event => {
           if (event.target !== event.currentTarget || event.repeat || busy) return

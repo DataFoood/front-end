@@ -1,5 +1,20 @@
 # final-tests (front)
 
+## Revisão de experiência — 28/11/2026
+
+`bun run e2e:chat` cobre prévias compactas, popup de gostos, identificação PRO,
+seleção em tela inteira, animação sem pular cards, fotos, foco e recuperação de
+erro em 320/390/1440 pixels. `bun run e2e:cupom` verifica ativação e consentimento
+separados, incluindo o popup. As respostas HTTP desses cenários são controladas.
+
+`bun run e2e:home` verifica abertura das fotos na ida e volta da rolagem, redução
+de movimento, ausência de overflow e rodapé em páginas curtas, em 390/1440 pixels.
+As variáveis `FRONT_URL`, `CHROMIUM_PATH` e `SCREENSHOT_DIR` são opcionais.
+
+O ensaio adicional com o catálogo e o Django reais foi realizado em banco local
+isolado. Os testes de geração usam simuladores; o modelo real precisa de ensaio
+na infraestrutura de destino.
+
 Rodada final de testes de integração com a API e de gerenciamento de estado
 (2026-09-28).
 

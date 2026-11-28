@@ -389,6 +389,9 @@ export default function RestaurantePage() {
           </section>
         )}
 
+        {r.items.length === 0 && r.menu_url && <a href={r.menu_url} onClick={() => recordDetailAction(r.id, 'menu_click')} target="_blank" rel="noopener noreferrer" className="btn-ghost mb-10">Consultar cardápio do restaurante <ArrowUpRight size={14} aria-hidden /></a>}
+        {r.source_details?.service_notes && <p className="mb-10 text-sm leading-7 text-ink-600">{r.source_details.service_notes}</p>}
+
         {r.images.length > 0 && (
           <section className="mb-14">
             <SectionTitle title="Fotos" />
@@ -399,7 +402,7 @@ export default function RestaurantePage() {
         <section className="mb-14">
           <SectionTitle title="Horários" eyebrow="03 / Funcionamento" />
           {r.business_hours.length === 0 ? (
-            <p className="text-sm text-ink-300">Horários não informados.</p>
+            r.source_details?.opening_hours ? <div className="max-w-xl rounded-2xl border border-line bg-paper p-5"><p className="whitespace-pre-line text-sm leading-7 text-ink-700">{r.source_details.opening_hours}</p><p className="mt-2 text-xs text-muted">Horários publicados pela fonte. Confirme com o restaurante antes de ir.</p></div> : <p className="text-sm text-muted">Horários ainda não informados. Consulte o restaurante antes de ir.</p>
           ) : (
             <div className="max-w-md">
               {DAYS.map((day, i) => {
