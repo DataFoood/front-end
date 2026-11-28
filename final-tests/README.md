@@ -1,5 +1,11 @@
 # final-tests (front)
 
+`bun run e2e:admin` testa `/administracao` com respostas HTTP controladas:
+permissões, busca, paginação, restaurantes do dono, confirmação e cancelamento,
+erro com nova tentativa, exclusão de conta/restaurante e layout em
+320/390/768/1024/1440 px. Não altera o backend. Usa `FRONT_URL`, `CHROMIUM_PATH`
+e `SCREENSHOT_DIR` opcionais.
+
 ## Revisão de experiência — 28/11/2026
 
 `bun run e2e:chat` cobre prévias compactas, popup de gostos, identificação PRO,

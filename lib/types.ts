@@ -17,6 +17,7 @@ export interface User {
   allow_info: boolean
   choice_mode?: boolean
   is_active: boolean
+  is_staff?: boolean
   created_at: string
 }
 
@@ -24,6 +25,28 @@ export interface User {
 export interface AuthResponse {
   user: User
   access_expires_in: number
+}
+
+export interface ManagedUser {
+  id: number
+  name: string
+  email: string
+  role: Role
+  level: number
+  is_staff: boolean
+  is_active: boolean
+  created_at: string
+  restaurants_count: number
+  can_delete: boolean
+}
+
+export interface ManagedRestaurant {
+  id: number
+  name: string
+  slug: string
+  owner: { id: number; name: string; email: string } | null
+  is_demo: boolean
+  created_at: string
 }
 
 export interface Lookup {
