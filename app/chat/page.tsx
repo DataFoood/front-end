@@ -7,6 +7,8 @@ import { m, useReducedMotion } from 'motion/react'
 import { ArrowRight, ArrowUpRight, Coffee, Fish, Pizza, Search, Sparkles } from 'lucide-react'
 import { RequireAuth } from '@/components/RequireAuth'
 import { RecommendationDialog } from '@/components/RecommendationDialog'
+import { TasteDialog } from '@/components/TasteDialog'
+import { Cover } from '@/components/Illustration'
 import { Avatar, Logo, PageLoader, Spinner } from '@/components/ui'
 import { api, ApiError, errorMessage } from '@/lib/api'
 import { firstName } from '@/lib/format'
@@ -109,11 +111,17 @@ const AssistantBubble = memo(function AssistantBubble({ content, query, conversa
       {dot}
       <div className="min-w-0 flex-1">
         <p className="whitespace-pre-line text-sm leading-7 text-ink-700">{content.answer ?? content.notice ?? introFor(query, count)}</p>
+        {content.results.length > 0 && <div aria-label="Prévia dos restaurantes" className="mt-4 grid gap-3 sm:grid-cols-3">
+          {content.results.slice(0, 3).map(({ restaurant }) => <Link key={restaurant.id} href={`/restaurante/${restaurant.slug}`} className="flex min-w-0 items-center gap-3 rounded-2xl border border-line bg-paper p-2.5 transition hover:border-rust/50">
+            <Cover src={restaurant.cover_image} seed={restaurant.id} alt={restaurant.name} className="h-20 w-20 shrink-0 rounded-xl" />
+            <div className="min-w-0"><h3 className="line-clamp-2 text-sm font-medium text-ink">{restaurant.name}</h3><p className="mt-1 line-clamp-1 text-xs text-muted">{[restaurant.address?.neighborhood, restaurant.address?.city].filter(Boolean).join(', ') || 'Ver localização'}</p><p className="mt-1 line-clamp-1 text-xs text-rust">{restaurant.is_demo ? 'Demonstração' : restaurant.cuisines[0]?.name || 'Conhecer restaurante'}</p></div>
+          </Link>)}
+        </div>}
         {count > 0 && (
           <RecommendationDialog count={count} conversationId={conversationId} messageIndex={messageIndex}
             initialRestaurants={content.results.map(result => result.restaurant)} />
         )}
-        {content.limited && <p className="mt-2 text-xs text-muted">Selecionei até 50 opções. Continue a conversa para encontrar algo mais específico.</p>}
+        {content.limited && <p className="mt-2 text-xs text-muted">Selecionei 50 opções{content.total_count ? ` entre ${content.total_count} lugares encontrados` : ''}. Continue a conversa para encontrar algo mais específico.</p>}
         {content.personalized && <p className="mt-3 text-xs leading-relaxed text-rust">{content.personalization_note ?? 'Personalizado com o contexto que você autorizou na sua conta.'}</p>}
         {onFollowUp && Array.isArray(content.suggestions) && content.suggestions.length > 0 && (
           <div role="group" aria-label="Continuar a conversa" className="mt-4 flex flex-wrap gap-2">
@@ -360,6 +368,7 @@ function ChatApp({ user, initialQuery }: { user: User; initialQuery: string }) {
         </nav>
 
         <div className="border-t border-line p-4">
+          {user.level >= 2 && <div className="mb-3 flex items-center gap-2 rounded-xl bg-olive px-3 py-2 text-xs text-white" role="status"><Sparkles size={14} aria-hidden /><strong>DataFood PRO</strong><span className="ml-auto text-white/75">Ativo</span></div>}
           <Link href="/perfil" className="flex items-center gap-2.5 rounded-md p-1 hover:bg-cream">
             <Avatar name={user.name} url={user.avatar_url} size={32} />
             <div className="min-w-0">
@@ -380,7 +389,10 @@ function ChatApp({ user, initialQuery }: { user: User; initialQuery: string }) {
       </aside>
 
       <main className="relative flex min-w-0 flex-1 flex-col">
-        <div className="absolute right-5 top-5 z-10 sm:right-8"><Link href="/explorar" className="inline-flex items-center gap-2 rounded-full border border-line-warm bg-paper/90 px-3.5 py-2 text-xs text-ink-600 backdrop-blur-md transition hover:border-rust/40"><Search size={13} aria-hidden /> Explorar <ArrowUpRight size={13} aria-hidden /></Link></div>
+        <div className="absolute right-4 top-4 z-10 flex items-center gap-2 sm:right-8">
+          {user.level >= 2 && <TasteDialog user={user} busy={loading} onSuggest={send} />}
+          <Link href="/explorar" className="inline-flex items-center gap-2 rounded-full border border-line-warm bg-paper/90 px-3.5 py-2 text-xs text-ink-600 backdrop-blur-md transition hover:border-rust/40"><Search size={13} aria-hidden /> Explorar <ArrowUpRight size={13} aria-hidden /></Link>
+        </div>
         {!sidebarOpen && (
           <button
             onClick={() => setSidebarOpen(true)}
@@ -403,16 +415,6 @@ function ChatApp({ user, initialQuery }: { user: User; initialQuery: string }) {
               <p className="mb-9 max-w-sm text-sm leading-7 text-ink-600">
                 {user.level >= 2 ? 'Vamos encontrar uma opção que combine com você hoje.' : 'Conte a cidade, o tipo de comida ou o ambiente que procura.'}
               </p>
-              {user.level >= 2 && (
-                <div className="mb-6 w-full max-w-lg rounded-2xl border border-line-warm bg-paper px-6 py-5 text-left">
-                  <h2 className="mb-2 font-serif text-xl">Seu gosto, seu ponto de partida</h2>
-                  <p className="text-sm leading-relaxed text-ink-600">
-                    {user.allow_info ? 'Suas preferências, favoritos e lugares acessados podem ajudar na escolha. O que você pedir nesta conversa vem primeiro.' : 'Autorize a personalização para considerar seus gostos. Você também pode conversar usando apenas o que pedir por aqui.'}
-                  </p>
-                  {user.allow_info && <button type="button" disabled={loading} onClick={() => send('Sugira algo pelos meus gostos')} className="btn-accent mt-4">Sugira algo pelos meus gostos</button>}
-                  <Link href="/perfil?aba=privacidade" className="mt-3 block text-xs text-rust underline">{user.allow_info ? 'Ajustar meus gostos e minha privacidade' : 'Ativar personalização no perfil'}</Link>
-                </div>
-              )}
               <div className="grid w-full max-w-xl gap-3 sm:grid-cols-3">
                 {SUGGESTIONS.map((s, i) => {
                   const Icon = SUGGESTION_ICONS[i]

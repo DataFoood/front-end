@@ -3,6 +3,32 @@
 Registro append-only. Mais recente no topo. Cada entrada: o que, por quê e
 o que foi descartado.
 
+## 2026-11-28 — rolagem, escolha e apresentação dos dados
+
+A home usa `ScrollOpening` para abrir as fotos conforme a rolagem, nos dois
+sentidos, com proteção explícita para redução de movimento. A rolagem continua
+nativa. O `template` identifica as páginas para que o conteúdo curto ocupe a
+janela e mantenha o rodapé embaixo.
+
+A ajuda sobre os gostos é um diálogo nativo com foco, Escape e bloqueio de
+rolagem. O plano PRO aparece na conta e no acesso à ajuda. O chat mostra até
+três prévias compactas, independentemente da preferência de modo escolha.
+Os cards completos continuam carregados sob demanda na rota da conversa.
+
+O diálogo de recomendações ocupa a janela inteira. A decisão aguarda salvar
+o favorito antes de animar a saída e avança somente no fim dessa animação.
+Uma falha conserva o card para nova tentativa. Setas de fotos, teclado e
+gesto de escolha são independentes, e reabrir preserva o progresso.
+
+O detalhe aproveita horários e atendimento publicados pelas fontes, mostra
+créditos de imagens e expõe cardápio externo mesmo sem pratos cadastrados.
+O formulário mantém cozinha, ambiente e preço, com limites de 3/2/1 opções.
+Classificações operacionais antigas permanecem no backend para compatibilidade.
+
+Validação: cenários de chat em 320/390/1440 px, cupom em 390/1440 px e home/
+rodapé em 390/1440 px. Os cenários de navegador controlam respostas da API;
+a gravação, os filtros e o catálogo real também são verificados no backend.
+
 ## 2026-11-23 — linguagem visual e movimento
 
 **Motion for React com provider compartilhado.** `LazyMotion` carrega um único

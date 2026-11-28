@@ -52,7 +52,7 @@ try {
         check(messages.length === 0 ? conversation_id === null : conversation_id === 1, `${width}px: turno mantém a própria conversa`)
         const selected = query.includes('aberto') ? cards.slice(0, 4) : cards
         messages.push({ role: 'user', text: query }, { role: 'assistant', content: {
-          kind: 'results', results: [], answer: selected.length === 4 ? 'Vamos considerar os ambientes ao ar livre.' : 'Você pode abrir as opções ou me contar mais sobre o que procura.',
+          kind: 'results', results: selected.slice(0, 3).map(restaurant => ({ restaurant, score: 0, match: null })), answer: selected.length === 4 ? 'Vamos considerar os ambientes ao ar livre.' : 'Você pode abrir as opções ou me contar mais sobre o que procura.',
           recommendation_ids: selected.map(card => card.id), count: selected.length,
           filters: { city: 'Marília' }, plan: premium ? 'premium' : 'free', personalized: premium, limited: false,
           suggestions: selected.length === 4 ? ['Italiana'] : ['Em um lugar aberto'],
@@ -83,9 +83,11 @@ try {
     const input = page.getByRole('textbox', { name: 'Descreva o momento', exact: true })
     await input.waitFor()
     const personalStart = page.getByRole('button', { name: 'Sugira algo pelos meus gostos', exact: true })
-    check(premium ? await personalStart.isVisible() : await personalStart.count() === 0, `${width}px: início pelos gostos acompanha o plano`)
+    check(await personalStart.isVisible() === false, `${width}px: ajuda de gostos não ocupa a conversa`)
     if (premium) {
-      check(await page.getByRole('link', { name: 'Ajustar meus gostos e minha privacidade', exact: true }).getAttribute('href') === '/perfil?aba=privacidade', `${width}px: acesso direto às preferências autorizadas`)
+      await page.getByRole('button', { name: /PRO/ }).click()
+      await page.getByRole('dialog', { name: 'Seu gosto, seu ponto de partida' }).waitFor()
+      check(await page.getByRole('link', { name: 'Ajustar meus gostos e privacidade', exact: true }).getAttribute('href') === '/perfil?aba=privacidade', `${width}px: acesso direto às preferências autorizadas`)
       await personalStart.click()
     } else {
       await input.fill('Quero jantar em Marília')
@@ -96,7 +98,8 @@ try {
     if (premium) check(messages[0].text === 'Sugira algo pelos meus gostos', `${width}px: início personalizado envia um turno normal ao backend`)
     check(await page.getByRole('button', { name: 'Em um lugar aberto', exact: true }).isVisible(), `${width}px: oferece próximo passo enviado pelo backend`)
     if (premium) check(await page.getByText('Restaurante 01 está nos seus favoritos e ajudou a ordenar as opções.', { exact: true }).isVisible(), `${width}px: explica personalização com evidência da seleção`)
-    check(await page.getByRole('group', { name: /^Card de escolha:/ }).count() === 0, `${width}px: cards só aparecem ao abrir recomendações`)
+    check(await page.getByRole('group', { name: /^Card de escolha:/ }).count() === 0, `${width}px: escolha só aparece ao abrir recomendações`)
+    check(await page.getByLabel('Prévia dos restaurantes').getByRole('link').count() === 3, `${width}px: prévia de três restaurantes aparece mesmo com modo escolha desligado`)
     await input.fill('meu rascunho')
     await open12.click()
     const dialog = page.getByRole('dialog', { name: 'Suas recomendações' })
@@ -119,6 +122,8 @@ try {
     }
     await page.waitForFunction(previous => document.querySelector('dialog[open] [aria-label^="Card de escolha:"]')?.getAttribute('aria-label') !== previous, first)
     const second = await activeCard().getAttribute('aria-label')
+    check(second === 'Card de escolha: Restaurante 02', `${width}px: a saída animada avança exatamente uma opção`)
+    if (process.env.SCREENSHOT_DIR) await page.screenshot({ path: `${process.env.SCREENSHOT_DIR}/after-swipe-${width}.png` })
     await dialog.getByRole('button', { name: 'Próxima foto', exact: true }).click()
     check(await dialog.getByText('Foto 2 de 2', { exact: true }).isVisible() && await activeCard().getAttribute('aria-label') === second, `${width}px: trocar foto não decide pelo usuário`)
     await dialog.getByRole('button', { name: 'Voltar à conversa' }).click()

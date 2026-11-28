@@ -15,7 +15,7 @@ export function RecommendationDialog({ count, conversationId, messageIndex, init
   const [open, setOpen] = useState(false)
   const [activated, setActivated] = useState(false)
   const [selection, setSelection] = useState<{ restaurants: RestaurantCard[] } | { error: string } | null>(
-    () => initialRestaurants.length ? { restaurants: initialRestaurants } : null,
+    () => conversationId === null && initialRestaurants.length ? { restaurants: initialRestaurants } : null,
   )
 
   useEffect(() => {
@@ -47,7 +47,7 @@ export function RecommendationDialog({ count, conversationId, messageIndex, init
         Ver recomendações ({count}) <span aria-hidden>↗</span>
       </button>
       <dialog ref={dialog} aria-label="Suas recomendações"
-        className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none border-0 bg-cream p-0 text-ink backdrop:bg-ink/60"
+        className="fixed inset-0 m-0 h-dvh min-h-dvh max-h-none w-screen max-w-none overflow-hidden border-0 bg-cream p-0 text-ink backdrop:bg-ink/60"
         onClose={() => { setOpen(false); trigger.current?.focus({ preventScroll: true }) }}>
         <div className="flex h-full flex-col">
           <header className="flex shrink-0 items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-8 sm:py-4">

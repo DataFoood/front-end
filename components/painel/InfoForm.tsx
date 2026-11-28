@@ -13,10 +13,6 @@ const TAXONOMY_LABELS: { key: TaxonomyKey; label: string; single?: boolean }[] =
   { key: 'cuisines', label: 'Cozinhas' },
   { key: 'price_ranges', label: 'Faixa de preço', single: true },
   { key: 'ambients', label: 'Ambientes' },
-  { key: 'service_models', label: 'Modelo de serviço' },
-  { key: 'target_audiences', label: 'Público' },
-  { key: 'business_models', label: 'Modelo de negócio' },
-  { key: 'physical_formats', label: 'Formato físico' },
 ]
 
 const CHANNEL_LABELS: Record<SalesChannel, string> = {
@@ -64,7 +60,9 @@ export function InfoForm({ restaurant, onSaved, onDeleted }: { restaurant: Resta
   const toggleTax = (key: TaxonomyKey, id: number, single?: boolean) => {
     const current = form[key] as number[]
     if (single) set(key, current.includes(id) ? [] : [id])
-    else set(key, current.includes(id) ? current.filter(x => x !== id) : [...current, id])
+    else if (current.includes(id)) set(key, current.filter(x => x !== id))
+    else if (current.length < (key === 'cuisines' ? 3 : 2)) set(key, [...current, id])
+    else toast.info(`Selecione até ${key === 'cuisines' ? 3 : 2} opções nesta categoria.`)
   }
 
   const submit = async (e: FormEvent) => {
@@ -130,7 +128,7 @@ export function InfoForm({ restaurant, onSaved, onDeleted }: { restaurant: Resta
       <div className="card flex flex-col gap-5 p-5 sm:p-6">
         <div>
           <h3 className="text-[15px] font-medium">Categorias</h3>
-          <p className="text-[12px] text-ink-300">Ajudam a busca a entender quando recomendar você.</p>
+          <p className="text-[12px] text-muted">Até 3 cozinhas, 2 ambientes e 1 faixa de preço. Escolha o que melhor descreve seu restaurante.</p>
         </div>
         {!taxonomies ? (
           <Spinner />
