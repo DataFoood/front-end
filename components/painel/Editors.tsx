@@ -377,7 +377,7 @@ export function PhotosEditor({ restaurant, onChange }: { restaurant: Restaurant;
         </button>
       </form>
       {restaurant.images.length === 0 ? (
-        <p className="text-[13px] text-ink-300">Nenhuma foto ainda. Sem capa, sua página usa uma ilustração.</p>
+        <p className="text-[13px] text-ink-300">{restaurant.cover_image ? 'A capa está cadastrada. Você pode adicionar mais fotos à galeria.' : 'Nenhuma foto ainda. Adicione uma para substituir a ilustração.'}</p>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {restaurant.images.map(img => (

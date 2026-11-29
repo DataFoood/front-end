@@ -3,6 +3,20 @@
 Registro append-only. Mais recente no topo. Cada entrada: o que, por quê e
 o que foi descartado.
 
+## 2026-11-29 — cartas na home e edição administrativa do catálogo
+
+O bloco “Deu vontade?” mantém três cartas montadas; a primeira sai para a
+direita e volta atrás enquanto a próxima avança. Troca automática somente
+quando visível, com a aba ativa e sem foco/hover. A preferência por movimento
+reduzido é observada também quando muda com a página aberta; nessa condição,
+a troca é manual, sem deslocamento animado. Clique e teclado usam o mesmo fluxo.
+
+O admin filtra restaurantes sem foto e abre um editor por ID, reaproveitando
+os formulários de informações, fotos, endereço, horários e cardápio. A exclusão
+do restaurante permanece na gestão com o aviso sobre campanhas. O backend
+preserva revisões administrativas nas próximas cargas. Há suporte a horários
+brutos completos, unidades e telefones adicionais publicados pelas fontes.
+
 ## 2026-11-28 — gestão administrativa
 
 `/administracao` usa a capacidade `is_staff` do perfil próprio, além da
