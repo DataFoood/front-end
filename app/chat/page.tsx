@@ -359,6 +359,7 @@ function ChatApp({ user, initialQuery }: { user: User; initialQuery: string }) {
 
         <nav className="border-t border-line px-3 py-3 text-[13px]" aria-label="Atalhos">
           <Link href="/explorar" className="block rounded-sm px-2 py-1.5 text-ink-600 hover:bg-cream">Explorar restaurantes</Link>
+          {user?.is_staff && <Link href="/administracao" className="block rounded-sm px-2 py-1.5 text-ink-600 hover:bg-cream">Administração</Link>}
           <Link href="/salvos" className="flex items-center justify-between rounded-sm px-2 py-1.5 text-ink-600 hover:bg-cream">
             Salvos {savedCount > 0 && <span className="rounded-full bg-rust px-1.5 text-[10px] font-bold text-white">{savedCount}</span>}
           </Link>

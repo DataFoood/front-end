@@ -38,6 +38,7 @@ export function SiteHeader() {
     { href: '/explorar', label: 'Explorar' },
     ...(user ? [{ href: '/salvos', label: 'Salvos', badge: count }] : []),
     ...(user && user.role !== 'customer' ? [{ href: '/painel', label: 'Meu restaurante' }] : []),
+    ...(user?.is_staff ? [{ href: '/administracao', label: 'Administração' }] : []),
   ]
 
   const handleLogout = async () => {
@@ -55,7 +56,7 @@ export function SiteHeader() {
       <div className="section-wrap flex h-20 items-center justify-between gap-4">
         <Logo />
 
-        <nav className="hidden items-center gap-1 md:flex" aria-label="Principal">
+        <nav className={`hidden items-center gap-1 ${user?.is_staff ? 'xl:flex' : 'md:flex'}`} aria-label="Principal">
           <LayoutGroup id="site-navigation">
           {links.map(l => (
             <Link key={l.href} href={l.href} className={linkClass(l.href)} aria-current={pathname.startsWith(l.href) ? 'page' : undefined}>
@@ -89,7 +90,7 @@ export function SiteHeader() {
 
         <button
           ref={menuButton}
-          className="flex h-11 w-11 items-center justify-center rounded-full border border-line-warm bg-paper md:hidden"
+          className={`flex h-11 w-11 items-center justify-center rounded-full border border-line-warm bg-paper ${user?.is_staff ? 'xl:hidden' : 'md:hidden'}`}
           aria-label={open ? 'Fechar menu' : 'Abrir menu'}
           aria-expanded={open}
           aria-controls="mobile-navigation"
@@ -102,7 +103,7 @@ export function SiteHeader() {
       <AnimatePresence initial={false}>
       {open && (
         <m.nav ref={mobileMenu} id="mobile-navigation" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25 }}
-          className="absolute inset-x-0 top-full overflow-hidden border-b border-line bg-cream px-5 shadow-xl shadow-ink/5 md:hidden" aria-label="Principal (mobile)">
+          className={`absolute inset-x-0 top-full overflow-hidden border-b border-line bg-cream px-5 shadow-xl shadow-ink/5 ${user?.is_staff ? 'xl:hidden' : 'md:hidden'}`} aria-label="Principal (mobile)">
           {links.map(l => (
             <Link key={l.href} href={l.href} onClick={() => setOpenAt(null)} className="flex min-h-12 items-center justify-between border-b border-line py-3.5 text-sm">
               {l.label}

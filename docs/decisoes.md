@@ -3,6 +3,16 @@
 Registro append-only. Mais recente no topo. Cada entrada: o que, por quê e
 o que foi descartado.
 
+## 2026-11-28 — gestão administrativa
+
+`/administracao` usa a capacidade `is_staff` do perfil próprio, além da
+verificação obrigatória no servidor. Não usa apenas `role=admin`. A tela
+mantém aba, busca e filtro do dono na URL, reaproveita `usePaginated` e exige
+`useConfirm` para remover. O aviso de encerramento informa que os restaurantes
+e campanhas vinculados também saem do catálogo. Erros preservam os registros
+na lista para nova tentativa. A navegação administrativa usa menu compacto
+até 1280 px para acomodar o link adicional.
+
 ## 2026-11-28 — rolagem, escolha e apresentação dos dados
 
 A home usa `ScrollOpening` para abrir as fotos conforme a rolagem, nos dois

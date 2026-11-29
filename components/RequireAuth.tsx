@@ -7,12 +7,12 @@ import type { Role } from '@/lib/types'
 import { PageLoader } from './ui'
 
 /** Renderiza os filhos só com usuário logado; senão manda pro login com ?next=. */
-export function RequireAuth({ children, roles }: { children: ReactNode; roles?: Role[] }) {
+export function RequireAuth({ children, roles, admin = false }: { children: ReactNode; roles?: Role[]; admin?: boolean }) {
   const { user, loading } = useAuth()
   const router = useRouter()
   const pathname = usePathname()
 
-  const allowed = !!user && (!roles || roles.includes(user.role))
+  const allowed = !!user && (!roles || roles.includes(user.role)) && (!admin || user.is_staff === true)
 
   useEffect(() => {
     if (loading) return
