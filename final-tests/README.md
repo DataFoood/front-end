@@ -1,5 +1,11 @@
 # final-tests (front)
 
+`bun run e2e:fotos-admin` cobre adição de foto e troca de capa, edição de
+informações em cadastro sem dono, filtro de fotos ausentes e layout em
+320/390/1440 px, com HTTP controlado. `e2e:home` também verifica a pilha de
+cartas, troca automática, foco/teclado e alteração da preferência por movimento
+reduzido com a página aberta.
+
 `bun run e2e:admin` testa `/administracao` com respostas HTTP controladas:
 permissões, busca, paginação, restaurantes do dono, confirmação e cancelamento,
 erro com nova tentativa, exclusão de conta/restaurante e layout em

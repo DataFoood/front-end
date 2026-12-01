@@ -30,10 +30,11 @@ function Management() {
   const router = useRouter()
   const restaurants = params.get('aba') === 'restaurantes'
   const query = params.get('q') || ''
+  const withoutPhoto = restaurants && params.get('sem_foto') === '1'
   const owner = restaurants && /^\d+$/.test(params.get('dono') || '') ? Number(params.get('dono')) : undefined
   const ownerName = params.get('nome') || `Usuário #${owner}`
   const users = usePaginated<ManagedUser>(restaurants ? null : '/api/management/users/', { q: query })
-  const places = usePaginated<ManagedRestaurant>(restaurants ? '/api/management/restaurants/' : null, { q: query, owner })
+  const places = usePaginated<ManagedRestaurant>(restaurants ? '/api/management/restaurants/' : null, { q: query, owner, without_photo: withoutPhoto || undefined })
   const list = restaurants ? places : users
   const { confirm, confirmation } = useConfirm()
   const locked = useRef(false)
@@ -41,10 +42,11 @@ function Management() {
   const [notice, setNotice] = useState('')
   const [failure, setFailure] = useState('')
 
-  function navigate(next: { restaurants: boolean; q?: string; owner?: number; name?: string }) {
+  function navigate(next: { restaurants: boolean; q?: string; owner?: number; name?: string; withoutPhoto?: boolean }) {
     const search = new URLSearchParams()
     if (next.restaurants) search.set('aba', 'restaurantes')
     if (next.q) search.set('q', next.q)
+    if (next.withoutPhoto) search.set('sem_foto', '1')
     if (next.owner) { search.set('dono', String(next.owner)); if (next.name) search.set('nome', next.name) }
     setNotice(''); setFailure('')
     router.replace(`/administracao${search.size ? `?${search}` : ''}`, { scroll: false })
@@ -88,9 +90,10 @@ function Management() {
       </nav>
       {owner && <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl bg-peach/60 px-4 py-3 text-sm">
         <span className="min-w-0 break-words">Restaurantes de <strong>{ownerName}</strong></span>
-        <button className="ml-auto inline-flex min-h-10 items-center gap-2 text-rust" onClick={() => navigate({ restaurants: true, q: query })}><X size={15} aria-hidden /> Remover filtro</button>
+        <button className="ml-auto inline-flex min-h-10 items-center gap-2 text-rust" onClick={() => navigate({ restaurants: true, q: query, withoutPhoto })}><X size={15} aria-hidden /> Remover filtro</button>
       </div>}
-      <SearchForm key={`${restaurants}-${query}`} initial={query} restaurants={restaurants} onSearch={q => navigate({ restaurants, q, owner, name: ownerName })} />
+      <SearchForm key={`${restaurants}-${query}`} initial={query} restaurants={restaurants} onSearch={q => navigate({ restaurants, q, owner, name: ownerName, withoutPhoto })} />
+      {restaurants && <label className="mt-4 inline-flex min-h-11 items-center gap-3 text-sm text-ink-600"><input type="checkbox" checked={withoutPhoto} onChange={e => navigate({ restaurants, q: query, owner, name: ownerName, withoutPhoto: e.target.checked })} className="h-4 w-4 accent-rust" /> Somente sem foto</label>}
       {notice && <p role="status" className="mt-5 rounded-xl bg-sage/20 p-4 text-sm text-ink">{notice}</p>}
       {failure && <p role="alert" className="mt-5 rounded-xl bg-danger-bg p-4 text-sm text-danger">{failure}</p>}
       <section aria-label={restaurants ? 'Lista de restaurantes' : 'Lista de usuários'} aria-busy={list.loading || busy} className="mt-7">
@@ -99,14 +102,16 @@ function Management() {
           {list.error && <div role="alert" className="mb-5 rounded-xl border border-line-warm p-5 text-sm"><p>{list.error}</p><button className="btn-ghost mt-3" onClick={list.reload}>Tentar novamente</button></div>}
           {!list.error && list.items.length === 0 && <EmptyState title="Nenhum resultado" text="Tente outro nome ou e-mail, ou remova os filtros da busca." />}
           <div className="divide-y divide-line-warm border-y border-line-warm">
-            {restaurants ? places.items.map(place => <article key={place.id} className="flex flex-col gap-5 py-6 sm:flex-row sm:items-center sm:justify-between">
+            {restaurants ? places.items.map(place => <article key={place.id} className="flex flex-col gap-5 py-6 xl:flex-row xl:items-center xl:justify-between">
               <div className="min-w-0 break-words">
                 <h2 className="font-serif text-2xl">{place.name}</h2>
                 <p className="mt-2 text-sm text-ink-600">{place.owner ? `Dono: ${place.owner.name}` : 'Sem dono vinculado'}</p>
                 {place.owner && <p className="mt-1 text-xs text-muted">{place.owner.email}</p>}
                 {place.is_demo && <span className="mt-2 inline-block text-xs text-muted">Restaurante demonstrativo</span>}
+                {!place.cover_image && <span className="mt-2 block text-xs text-rust">Sem foto cadastrada</span>}
               </div>
               <div className="flex shrink-0 flex-wrap items-center gap-2">
+                <Link href={`/administracao/restaurantes/${place.id}?aba=fotos`} className="btn-ghost">Editar cadastro e fotos</Link>
                 <Link href={`/restaurante/${place.slug}`} className="btn-ghost">Ver restaurante <ArrowUpRight size={15} aria-hidden /></Link>
                 <button disabled={busy} className="btn-ghost text-danger" aria-label={`Excluir restaurante ${place.name}`} onClick={() => remove(place, true)}><Trash2 size={16} aria-hidden /> Excluir</button>
               </div>

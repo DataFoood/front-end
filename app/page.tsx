@@ -9,6 +9,7 @@ import { ArrowDown, ArrowRight, ArrowUpRight, Bookmark, Check, Coffee, Heart, Ma
 import { CardGrid, RestaurantCard } from '@/components/RestaurantCard'
 import { SiteFooter, SiteHeader } from '@/components/SiteHeader'
 import { Reveal, ScrollOpening } from '@/components/Motion'
+import { InspirationDeck } from '@/components/InspirationDeck'
 import { api } from '@/lib/api'
 import type { Paginated, RestaurantCard as Card } from '@/lib/types'
 import { useAuth } from './context/AuthContext'
@@ -75,11 +76,7 @@ function Hero() {
             <Image src="/images/shared-table.webp" alt="Pratos preparados na brasa, à mesa com acompanhamentos frescos" fill priority sizes="(max-width: 1023px) 90vw, 480px" className="object-cover" />
             <div className="photo-shade absolute inset-0" />
           </m.div>
-          <m.div initial={{ opacity: 0, x: -30, rotate: -8 }} animate={{ opacity: 1, x: 0, rotate: -6 }} transition={{ delay: 0.75, duration: 0.8 }}
-            whileHover={{ rotate: 0, y: -5 }} className="absolute -left-1 bottom-2 w-[40%] rounded-2xl bg-paper p-2.5 shadow-2xl shadow-ink/15 sm:-left-3">
-            <div className="relative aspect-square overflow-hidden rounded-xl"><Image src="/images/fresh-pasta.webp" alt="Massa fresca com tomates e manjericão" fill sizes="190px" className="object-cover" /></div>
-            <div className="flex items-center justify-between gap-1 px-1 pb-1 pt-3"><span className="text-xs font-medium">Deu vontade?</span><Heart size={15} className="text-rust" aria-hidden /></div>
-          </m.div>
+          <InspirationDeck />
           <m.div initial={{ opacity: 0, scale: 0.5 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.9, type: 'spring', bounce: 0.4 }}
             className="absolute -right-2 top-9 flex h-24 w-24 rotate-12 flex-col items-center justify-center rounded-full bg-butter text-center text-xs font-medium text-rust-deep shadow-sm sm:-right-5 sm:h-28 sm:w-28">
             <Sparkles size={21} strokeWidth={1.4} className="mb-1.5" aria-hidden /> Seu momento,<br />seu lugar.

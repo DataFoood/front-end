@@ -41,7 +41,7 @@ function initialState(r: Restaurant) {
   } as Record<string, string | number[] | boolean>
 }
 
-export function InfoForm({ restaurant, onSaved, onDeleted }: { restaurant: Restaurant; onSaved: (r: Restaurant) => void; onDeleted: () => void }) {
+export function InfoForm({ restaurant, onSaved, onDeleted, allowDelete = true }: { restaurant: Restaurant; onSaved: (r: Restaurant) => void; onDeleted: () => void; allowDelete?: boolean }) {
   const toast = useToast()
   const { confirm, confirmation } = useConfirm()
   const taxonomies = useTaxonomies()
@@ -173,9 +173,9 @@ export function InfoForm({ restaurant, onSaved, onDeleted }: { restaurant: Resta
         <button type="submit" disabled={saving} className="btn-primary">
           {saving ? <Spinner className="h-4 w-4 border-ink-600 border-t-white" /> : 'Salvar informações'}
         </button>
-        <button type="button" onClick={remove} className="text-xs text-ink-250 hover:text-danger">
+        {allowDelete && <button type="button" onClick={remove} className="text-xs text-ink-250 hover:text-danger">
           Remover restaurante
-        </button>
+        </button>}
       </div>
     </form>
   )

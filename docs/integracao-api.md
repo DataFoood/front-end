@@ -91,6 +91,7 @@ const { items, count, hasMore, loading, loadingMore, loadMore, reload, update, e
 | `/perfil` | `PATCH /users/me/`, `PATCH /users/consent/`, `GET /preferences/`, `GET /preferences/searches/`, `PATCH /preferences/<dim>/<id>/`, `GET/PATCH /promotions/preferences/`, `POST/DELETE /promotions/preferences/telegram/`, `POST /users/<id>/change-password/`, `DELETE /users/<id>/delete/` |
 | `/painel` | `GET /restaurants/mine/`, `GET/PATCH/DELETE /restaurants/<id>/`, `GET …/stats/`, items/hours/images, `GET/POST/PATCH /addresses/`, promoções (`…/<id>/promotions/` + `audience/`, `<pid>/send/`, `<pid>/unschedule/`), `GET /promotions/infra-suggestion/` (só admin) |
 | `/administracao` | `GET /api/management/users/?q=`, `GET /api/management/restaurants/?q=&owner=`, `DELETE /api/management/users/<id>/`, `DELETE /api/management/restaurants/<id>/` (somente `is_staff`) |
+| `/administracao/restaurantes/[id]` | Detalhe, `PATCH /api/restaurants/<id>/`, fotos/endereço/horários/cardápio pelos endpoints existentes; o acesso da tela exige `is_staff` |
 | `/promocoes/descadastrar` | `POST /promotions/unsubscribe/ {token}` (sem auth, só no clique) |
 
 O dono abrir a própria página ou o painel não soma visualização (o back
@@ -102,3 +103,9 @@ acesso. A API verifica a permissão em todas as ações. Busca, aba e dono ficam
 na URL; a exclusão só atualiza a lista após 204 e exige `useConfirm`.
 Excluir um dono por essa página encerra a conta e retira seus restaurantes
 do catálogo, com aviso explícito na confirmação.
+
+`without_photo=true` na listagem administrativa considera tanto capa explícita
+quanto fotos da galeria. A resposta inclui `cover_image` efetiva. O filtro fica
+na URL da tela como `sem_foto=1`. Campos extras de procedência (`phones`,
+`branch_addresses`, `links`) são strings no `source_details`; valores publicados
+podem permanecer ausentes e não são completados com dados fictícios.

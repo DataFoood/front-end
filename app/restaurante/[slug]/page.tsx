@@ -391,6 +391,8 @@ export default function RestaurantePage() {
 
         {r.items.length === 0 && r.menu_url && <a href={r.menu_url} onClick={() => recordDetailAction(r.id, 'menu_click')} target="_blank" rel="noopener noreferrer" className="btn-ghost mb-10">Consultar cardápio do restaurante <ArrowUpRight size={14} aria-hidden /></a>}
         {r.source_details?.service_notes && <p className="mb-10 text-sm leading-7 text-ink-600">{r.source_details.service_notes}</p>}
+        {r.source_details?.branch_addresses && <div className="mb-10 max-w-2xl"><h2 className="mb-3 font-serif text-2xl">Unidades publicadas pela fonte</h2><p className="whitespace-pre-line text-sm leading-7 text-ink-600">{r.source_details.branch_addresses}</p></div>}
+        {r.source_details?.phones && r.source_details.phones.split('\n').length > 1 && <p className="mb-10 whitespace-pre-line text-sm leading-7 text-ink-600">Telefones publicados: {r.source_details.phones.split('\n').map(phone => formatPhone(phone)).join('\n')}</p>}
 
         {r.images.length > 0 && (
           <section className="mb-14">

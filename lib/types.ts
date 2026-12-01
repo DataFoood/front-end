@@ -46,6 +46,7 @@ export interface ManagedRestaurant {
   slug: string
   owner: { id: number; name: string; email: string } | null
   is_demo: boolean
+  cover_image?: string
   created_at: string
 }
 
@@ -155,7 +156,7 @@ export const SALES_CHANNELS = [
 export type SalesChannel = (typeof SALES_CHANNELS)[number]
 
 export interface Restaurant extends Omit<RestaurantCard, 'has_delivery' | 'has_reservation'>, Record<SalesChannel, boolean> {
-  source_details?: { opening_hours?: string; cuisine?: string; service_notes?: string }
+  source_details?: { opening_hours?: string; cuisine?: string; service_notes?: string; branch_addresses?: string; phones?: string; links?: string }
   owner: number | null
   cnpj: string | null
   phone: string
