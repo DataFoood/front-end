@@ -8,6 +8,8 @@ import { RequireAuth } from '@/components/RequireAuth'
 import { SiteFooter, SiteHeader } from '@/components/SiteHeader'
 import { api, errorMessage } from '@/lib/api'
 import type { DemoCheckoutCoupon, User } from '@/lib/types'
+import { USER_PRO_PLAN } from '@/lib/plans'
+import { formatMoney } from '@/lib/format'
 
 function Checkout() {
   const { user, setUser } = useAuth()
@@ -55,11 +57,13 @@ function Checkout() {
   return <div className="flex min-h-dvh flex-col">
     <SiteHeader />
     <main className="section-wrap w-full flex-1 py-10 sm:py-16">
-      <Link href="/perfil" className="text-sm text-rust underline underline-offset-4">Voltar ao perfil</Link>
+      <div className="flex flex-wrap gap-x-6 gap-y-3 text-sm text-rust underline underline-offset-4"><Link href="/perfil">Voltar ao perfil</Link><Link href="/planos">Comparar planos</Link></div>
       <div className="mt-9 grid items-start gap-10 lg:grid-cols-[1fr_1.05fr] lg:gap-20">
         <section className="max-w-lg">
           <span className="mb-6 inline-flex items-center gap-2 rounded-full bg-peach px-4 py-2 text-sm text-rust"><Sparkles size={16} aria-hidden /> DataFood PRO</span>
           <h1 className="font-serif text-[clamp(38px,5vw,62px)] leading-[1.08] tracking-tight">Descobertas com o seu gosto.</h1>
+          <p className="mt-5 font-serif text-3xl">{formatMoney(USER_PRO_PLAN.priceInCents / 100)} <span className="font-sans text-sm text-muted">por mês, por pessoa</span></p>
+          <p className="mt-2 text-xs leading-6 text-muted">Mensalidade proposta para o User PRO. A simulação abaixo continua gratuita.</p>
           <p className="mt-6 text-sm leading-7 text-ink-600">Uma escolha mais pessoal para o próximo encontro à mesa. Com o PRO, seus gostos podem ajudar a ordenar as recomendações.</p>
           <ul className="mt-8 space-y-5 text-sm leading-6 text-ink-700">
             {['Preferências de cozinha, ambiente e preço na descoberta.', 'Favoritos como ponto de partida para novas sugestões.', 'Você controla a personalização na aba Privacidade.'].map(text => <li key={text} className="flex gap-3"><Check size={18} className="mt-0.5 shrink-0 text-olive" aria-hidden /><span>{text}</span></li>)}

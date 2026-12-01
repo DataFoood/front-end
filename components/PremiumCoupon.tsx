@@ -43,6 +43,7 @@ export function PremiumCoupon() {
           <button className="btn-accent" disabled={busy || !code.trim()} type="submit">{busy ? 'Ativando…' : 'Ativar premium'}</button>
         </form>
       </>}
+      <Link href="/planos" className="inline-block text-sm text-rust underline underline-offset-4">Ver planos e valores</Link>
     </section>
   )
 }

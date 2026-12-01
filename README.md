@@ -42,6 +42,8 @@ Contas de demonstração (criadas pelo `seed_demo --demo-users` do back):
 | `/salvos` | logado | favoritos |
 | `/perfil` | logado | dados, privacidade (consentimento, afinidades, histórico), promoções (opt-in, e-mail, vincular Telegram), senha, encerrar conta |
 | `/painel` | logado | dono: métricas, informações, cardápio, horários, endereço, fotos, promoções (Telegram/e-mail/WhatsApp, agendamento, sugestão de infra no fim de semana); cadastro de restaurante |
+| `/planos` | público | proposta comercial de User PRO, Restaurante PRO e Ultra, valores mensais e comparação |
+| `/painel?aba=planos` | logado | comparação e escolha demonstrativa por restaurante, sem cobrança ou alteração de cotas |
 | `/promocoes/descadastrar` | público | link do fim dos e-mails de promoção |
 | `/privacidade`, `/termos` | público | textos legais (revisar com jurídico) |
 
@@ -148,6 +150,19 @@ de interesse no build; Do Not Track também é respeitado.
 Confirme as migrações da API ao atualizar. Os passos e pendências do catálogo real
 estão em `back/docs/implementation-status.md`. O E2E específico de BI é
 `bun run e2e:bi` em `final-tests` (somente ambiente demo/controlado).
+
+## Planos para a apresentação
+
+`/planos` apresenta User PRO por **R$ 19,90/mês**, Restaurante PRO por
+**R$ 39,90/mês** e Restaurante Ultra por **R$ 59,90/mês**. User PRO é individual;
+os outros valores são por estabelecimento. A proposta comercial diferencia
+30 campanhas/mês no PRO e 90 no Ultra; o Ultra inclui relatórios de 90 dias,
+comparação, resultados por campanha, resgates confirmados e CSV.
+
+A aba **Planos** do painel simula a escolha sem gravar assinatura nem mudar
+limites. A divisão comercial e as cotas mensais são propostas para lançamento;
+os limites operacionais atuais seguem definidos pela API. A simulação do User
+PRO continua em `/pro`, sem cobrança. Preços compartilhados em `lib/plans.ts`.
 
 ## Modo escolha
 

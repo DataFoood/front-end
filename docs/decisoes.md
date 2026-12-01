@@ -3,6 +3,35 @@
 Registro append-only. Mais recente no topo. Cada entrada: o que, por quê e
 o que foi descartado.
 
+## 2026-12-01 — proposta de planos para a apresentação
+
+`/planos` é público e apresenta User PRO (R$ 19,90/mês por pessoa), Restaurante
+PRO (R$ 39,90/mês por estabelecimento) e Restaurante Ultra (R$ 59,90/mês por
+estabelecimento). Valores e benefícios ficam em `lib/plans.ts`; `/pro` usa o
+mesmo preço de referência e mantém o total da simulação em R$ 0,00.
+
+O User PRO se concentra na conversa personalizada com contexto autorizado.
+Para restaurante, a proposta do PRO é 30 campanhas/mês, até uma publicação/dia,
+agendamento e métricas de 7/30 dias. O Ultra inclui o PRO, sobe para 90
+campanhas/mês e até três publicações/dia e acrescenta 90 dias de histórico,
+comparação, análise por campanha, resgates confirmados e CSV. Esses recursos
+já existem na demonstração, mas a divisão comercial de acesso e as cotas
+mensais **não são aplicadas pelo backend** nesta entrega.
+
+Escolher campanhas limitadas evita vender envio ilimitado e preserva o limite
+de frequência por cliente e seu consentimento. Uma campanha pode usar vários
+canais; WhatsApp continua sendo compartilhamento manual. Não se confunde
+interesse/clique com venda nem se apresenta comparação sem histórico suficiente.
+
+`/painel?aba=planos` permite comparar e confirmar uma escolha demonstrativa,
+sem POST/PATCH nem mudança no plano da conta, restaurante ou limite de envio.
+A escolha fica na URL, é limpa ao trocar de restaurante e só usa unidades da
+listagem do dono. Conta sem estabelecimento também vê os planos e recebe o
+atalho de cadastro. A página identifica a prévia comercial antes da seleção.
+
+Planos entram no menu e no rodapé. A navegação compacta dos usuários comuns
+vai até 1024 px para acomodar o link; a administrativa mantém 1280 px.
+
 ## 2026-11-30 — pagamento simulado e descoberta de promoções
 
 `/pro`, acessível pelo bloco do plano no perfil, apresenta Pix/cartão fictícios
