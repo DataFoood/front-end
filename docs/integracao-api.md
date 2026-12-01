@@ -80,6 +80,16 @@ const { items, count, hasMore, loading, loadingMore, loadMore, reload, update, e
 
 ## Rotas por tela
 
+`/pro` consulta `GET /api/users/premium/demo-checkout/` para disponibilidade.
+`POST` nessa rota recebe somente `{method: 'pix' | 'card'}` e devolve `code`,
+`expires_at` e `simulated: true`. Em seguida, o resgate usa a rota existente
+`POST /api/users/premium/redeem/ {code}`, atualizando o usuário somente após
+sucesso. Falhas preservam o método/cupom para nova tentativa.
+
+Resultados do chat podem incluir `active_promotions` em cada restaurante,
+com o mesmo contrato das promoções públicas. `filters.has_promotion` aceita
+booleano; ausência significa não exigir nem excluir ofertas.
+
 | Tela | Chamadas |
 |---|---|
 | `/` | `GET /api/restaurants/?ordering=rating&page_size=3` |

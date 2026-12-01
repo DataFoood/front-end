@@ -36,6 +36,7 @@ export function PremiumCoupon() {
         <Link className="btn-accent" href="/chat">Conversar com o assistente</Link>
       </> : <>
         <p className="text-sm text-ink-600">Tem um cupom? Resgate para liberar seu plano premium.</p>
+        <Link href="/pro" className="btn-ghost">Conhecer o PRO e simular pagamento</Link>
         <form onSubmit={redeem} className="space-y-3">
           <Field label="Cupom premium" name="premium_coupon" value={code} onChange={event => setCode(event.target.value)} maxLength={80} autoComplete="off" spellCheck={false} />
           {error && <p role="alert" className="text-sm text-error">{error}</p>}

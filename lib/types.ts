@@ -27,6 +27,12 @@ export interface AuthResponse {
   access_expires_in: number
 }
 
+export interface DemoCheckoutCoupon {
+  code: string
+  expires_at: string
+  simulated: true
+}
+
 export interface ManagedUser {
   id: number
   name: string
@@ -99,6 +105,7 @@ export interface RestaurantCard {
   distance_km?: number | null
   is_demo?: boolean
   sources?: { provider: string; url: string; attribution: string; license: string; fetched_at: string }[]
+  active_promotions?: PublicPromotion[]
 }
 
 export interface MenuItem {
@@ -328,7 +335,7 @@ export type ChatMessage =
       content: {
         kind: 'results'; results: SearchResult[]; notice?: string; answer?: string
         recommendation_ids?: number[]; count?: number; total_count?: number; limited?: boolean
-        filters?: { city?: string | null; text?: string | null; cuisine?: number | null; ambient?: number | null; price_range?: number | null; delivery?: boolean | null }
+        filters?: { city?: string | null; text?: string | null; cuisine?: number | null; ambient?: number | null; price_range?: number | null; delivery?: boolean | null; has_promotion?: boolean | null }
         plan?: 'free' | 'premium'; personalized?: boolean
         personalization_note?: string; suggestions?: string[]
       } | { kind: 'error'; message: string; unavailable?: boolean }

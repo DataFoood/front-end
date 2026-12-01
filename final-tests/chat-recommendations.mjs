@@ -14,6 +14,7 @@ const cards = Array.from({ length: 12 }, (_, i) => ({
   ambients: [{ id: 2, name: 'Ao Ar Livre' }], price_ranges: [{ id: 1, name: 'Econômico' }],
   address: { neighborhood: 'Centro', city: 'Marília', state: 'SP' }, is_open_now: true,
   is_favorited: false, has_delivery: false, has_reservation: true, is_demo: true, sources: [], distance_km: null,
+  active_promotions: i === 0 ? [{ id: 1, title: 'Pizza em dobro', message: 'Consulte as condições.', coupon_code: 'DOBRO', valid_until: null, sent_at: null }] : [],
 }))
 
 try {
@@ -100,12 +101,14 @@ try {
     if (premium) check(await page.getByText('Restaurante 01 está nos seus favoritos e ajudou a ordenar as opções.', { exact: true }).isVisible(), `${width}px: explica personalização com evidência da seleção`)
     check(await page.getByRole('group', { name: /^Card de escolha:/ }).count() === 0, `${width}px: escolha só aparece ao abrir recomendações`)
     check(await page.getByLabel('Prévia dos restaurantes').getByRole('link').count() === 3, `${width}px: prévia de três restaurantes aparece mesmo com modo escolha desligado`)
+    check(await page.getByLabel('Prévia dos restaurantes').getByText('Promoção: Pizza em dobro', { exact: true }).isVisible(), `${width}px: prévia identifica a oferta ativa`)
     await input.fill('meu rascunho')
     await open12.click()
     const dialog = page.getByRole('dialog', { name: 'Suas recomendações' })
     await dialog.waitFor()
     const activeCard = () => dialog.getByRole('group', { name: /^Card de escolha:/ })
     await activeCard().waitFor()
+    check(await activeCard().getByText('Promoção: Pizza em dobro', { exact: true }).isVisible(), `${width}px: card mantém a oferta após carregar detalhes`)
     const box = await dialog.boundingBox()
     check(Math.abs(box.x) < 1 && Math.abs(box.y) < 1 && Math.abs(box.width - width) < 2 && Math.abs(box.height - height) < 2, `${width}px: seleção ocupa a tela inteira`)
     const first = await activeCard().getAttribute('aria-label')

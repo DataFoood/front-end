@@ -151,6 +151,15 @@ estão em `back/docs/implementation-status.md`. O E2E específico de BI é
 
 ## Modo escolha
 
+Para a apresentação, **Perfil → Meus dados → Conhecer o PRO e simular pagamento**
+abre `/pro`. Pix e cartão são fictícios, com total R$ 0,00 e sem coleta de dados
+financeiros. O backend precisa habilitar `PREMIUM_DEMO_CHECKOUT_ENABLED=True`;
+o cupom emitido vale por 24 horas e somente na própria conta. A ativação exige
+resgate explícito e não altera a autorização de personalização.
+
+Pedidos por promoção/oferta/desconto no chat usam ofertas publicadas e válidas.
+Rascunhos, agendamentos, ofertas vencidas e removidas não entram na seleção.
+
 Para testar premium com um cupom, abra **Perfil → Meus dados → Cupom premium**.
 O resgate atualiza o plano na sessão; a autorização de personalização permanece
 separada, em Privacidade. A configuração do código fica somente no backend

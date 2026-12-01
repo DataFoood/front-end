@@ -3,6 +3,20 @@
 Registro append-only. Mais recente no topo. Cada entrada: o que, por quê e
 o que foi descartado.
 
+## 2026-11-30 — pagamento simulado e descoberta de promoções
+
+`/pro`, acessível pelo bloco do plano no perfil, apresenta Pix/cartão fictícios
+e total de demonstração R$ 0,00. A emissão depende de uma flag no backend e só
+acontece por clique. O cupom é emitido pelo servidor, vinculado à conta e válido
+por 24 horas; o usuário pode copiar ou resgatar na própria página. A sessão só
+muda depois do resgate confirmado. Não coleta dados financeiros e não publica
+o cupom global da apresentação no bundle.
+
+O chat aceita `has_promotion` e apresenta as ofertas retornadas pela API nas
+prévias e nos cards. O backend compartilha a regra da vitrine pública: promoções
+enviadas/parciais dentro da validade. A abertura da seleção consulta novamente
+a validade, preservando o filtro da conversa.
+
 ## 2026-11-29 — cartas na home e edição administrativa do catálogo
 
 O bloco “Deu vontade?” mantém três cartas montadas; a primeira sai para a
