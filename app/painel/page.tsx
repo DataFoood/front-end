@@ -4,11 +4,12 @@ import Link from 'next/link'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { LayoutGroup, m } from 'motion/react'
-import { ArrowUpRight, BarChart3, Camera, Clock, LayoutDashboard, MapPin, Megaphone, Plus, Settings, Utensils } from 'lucide-react'
+import { ArrowUpRight, BarChart3, Camera, Clock, CreditCard, LayoutDashboard, MapPin, Megaphone, Plus, Settings, Utensils } from 'lucide-react'
 import { AddressEditor, HoursEditor, MenuEditor, PhotosEditor } from '@/components/painel/Editors'
 import { CreateRestaurant, InfoForm } from '@/components/painel/InfoForm'
 import { Overview } from '@/components/painel/Overview'
 import { InfraCard, PromotionsEditor } from '@/components/painel/Promotions'
+import { RestaurantPlans } from '@/components/painel/Plans'
 import { RequireAuth } from '@/components/RequireAuth'
 import { SiteHeader } from '@/components/SiteHeader'
 import { PageLoader } from '@/components/ui'
@@ -19,6 +20,7 @@ import { useAuth } from '../context/AuthContext'
 
 const TABS = [
   { id: 'visao', label: 'Visão geral', icon: LayoutDashboard },
+  { id: 'planos', label: 'Planos', icon: CreditCard },
   { id: 'info', label: 'Informações', icon: Settings },
   { id: 'cardapio', label: 'Cardápio', icon: Utensils },
   { id: 'horarios', label: 'Horários', icon: Clock },
@@ -52,9 +54,12 @@ function Panel() {
       if (next.r) q.set('r', String(next.r))
       else if (next.r === null) q.delete('r')
       if (next.aba) q.set('aba', next.aba)
+      if (next.r !== undefined && selectedId && next.r !== selectedId) {
+        q.delete('plano'); q.delete('simulacao')
+      }
       router.replace(`${pathname}?${q.toString()}`, { scroll: false })
     },
-    [params, pathname, router],
+    [params, pathname, router, selectedId],
   )
 
   useEffect(() => {
@@ -71,7 +76,8 @@ function Panel() {
   // sem seleção: abre o primeiro (ou o cadastro, se não houver nenhum)
   useEffect(() => {
     if (!mine) return
-    if (mine.length === 0 && tab !== 'novo') go({ r: null, aba: 'novo' })
+    if (mine.length === 0 && tab === 'planos' && selectedId) go({ r: null })
+    else if (mine.length === 0 && tab !== 'novo' && tab !== 'planos') go({ r: null, aba: 'novo' })
     else if (mine.length && tab !== 'novo' && (!selectedId || !mine.some(m => m.id === selectedId)) && user?.role !== 'admin') go({ r: mine[0].id })
   }, [mine, selectedId, tab, go, user?.role])
 
@@ -133,6 +139,7 @@ function Panel() {
             ))}
           </nav></LayoutGroup>
         )}
+        {mine.length === 0 && <button type="button" onClick={() => go({ aba: 'planos' })} aria-current={tab === 'planos' ? 'page' : undefined} className="flex items-center gap-2 border-t border-line pt-4 text-left text-sm text-rust"><CreditCard size={16} aria-hidden /> Planos</button>}
       </aside>
 
       <section className="min-w-0">
@@ -142,7 +149,7 @@ function Panel() {
             <InfraCard />
           </div>
         )}
-        {tab === 'novo' ? (
+        {tab === 'planos' ? <RestaurantPlans restaurant={mine.find(item => item.id === selectedId)} /> : tab === 'novo' ? (
           <CreateRestaurant
             onCreated={async id => {
               loadMine()

@@ -11,6 +11,7 @@
     "e2e:chat": "node chat-recommendations.mjs",
     "e2e:cupom": "node premium-coupon.mjs",
     "e2e:pagamento-demo": "node demo-checkout.mjs",
+    "e2e:planos": "node plans.mjs",
     "e2e:home": "node home-layout.mjs",
     "e2e:confirmacoes": "node confirmations.mjs",
     "e2e:admin": "node administration.mjs",

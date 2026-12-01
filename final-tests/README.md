@@ -1,5 +1,11 @@
 # final-tests (front)
 
+`bun run e2e:planos` verifica `/planos` e `/painel?aba=planos` em
+320/390/768/1024/1440 px: três preços e públicos, cotas propostas, navegação,
+FAQ por teclado, login com seleção preservada, confirmação demonstrativa,
+troca de restaurante, conta sem estabelecimento e ausência de escritas na API.
+Os dados do dono são controlados no navegador. Não altera o backend.
+
 `bun run e2e:pagamento-demo` cobre `/pro` em 320/390/1440 px: identificação da
 simulação, emissão por ação explícita, falha/nova tentativa, clique duplicado,
 cópia, resgate, consentimento separado e flag desativada. Usa HTTP controlado;
