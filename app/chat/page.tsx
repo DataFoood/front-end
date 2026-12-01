@@ -114,7 +114,7 @@ const AssistantBubble = memo(function AssistantBubble({ content, query, conversa
         {content.results.length > 0 && <div aria-label="Prévia dos restaurantes" className="mt-4 grid gap-3 sm:grid-cols-3">
           {content.results.slice(0, 3).map(({ restaurant }) => <Link key={restaurant.id} href={`/restaurante/${restaurant.slug}`} className="flex min-w-0 items-center gap-3 rounded-2xl border border-line bg-paper p-2.5 transition hover:border-rust/50">
             <Cover src={restaurant.cover_image} seed={restaurant.id} alt={restaurant.name} className="h-20 w-20 shrink-0 rounded-xl" />
-            <div className="min-w-0"><h3 className="line-clamp-2 text-sm font-medium text-ink">{restaurant.name}</h3><p className="mt-1 line-clamp-1 text-xs text-muted">{[restaurant.address?.neighborhood, restaurant.address?.city].filter(Boolean).join(', ') || 'Ver localização'}</p><p className="mt-1 line-clamp-1 text-xs text-rust">{restaurant.is_demo ? 'Demonstração' : restaurant.cuisines[0]?.name || 'Conhecer restaurante'}</p></div>
+            <div className="min-w-0"><h3 className="line-clamp-2 text-sm font-medium text-ink">{restaurant.name}</h3><p className="mt-1 line-clamp-1 text-xs text-muted">{[restaurant.address?.neighborhood, restaurant.address?.city].filter(Boolean).join(', ') || 'Ver localização'}</p><p className="mt-1 line-clamp-2 text-xs text-rust">{restaurant.active_promotions?.length ? `Promoção: ${restaurant.active_promotions[0].title}` : restaurant.is_demo ? 'Demonstração' : restaurant.cuisines[0]?.name || 'Conhecer restaurante'}</p></div>
           </Link>)}
         </div>}
         {count > 0 && (

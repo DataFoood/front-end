@@ -1,5 +1,11 @@
 # final-tests (front)
 
+`bun run e2e:pagamento-demo` cobre `/pro` em 320/390/1440 px: identificação da
+simulação, emissão por ação explícita, falha/nova tentativa, clique duplicado,
+cópia, resgate, consentimento separado e flag desativada. Usa HTTP controlado;
+as regras reais do cupom são testadas no backend. `e2e:chat` também confere a
+oferta ativa na prévia e no card após carregar detalhes.
+
 `bun run e2e:fotos-admin` cobre adição de foto e troca de capa, edição de
 informações em cadastro sem dono, filtro de fotos ausentes e layout em
 320/390/1440 px, com HTTP controlado. `e2e:home` também verifica a pilha de
